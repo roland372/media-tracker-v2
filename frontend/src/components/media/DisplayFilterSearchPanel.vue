@@ -84,129 +84,129 @@
 				<v-divider class="mb-4 opacity-25" />
 
 				<div class="d-sm-flex justify-space-between flex-wrap">
-				<div>
-					<strong> Sort by </strong>
-					<v-radio-group v-model="sortingOptions.sortField" class="ms-n3">
-						<div v-for="field in sortFields" :key="field.value">
-							<v-radio :label="field.label" :value="field.value" />
-						</div>
-						<v-radio label="Created At" value="createdAt" />
-						<v-radio label="Updated At" value="updatedAt" />
-					</v-radio-group>
-				</div>
-				<div>
-					<strong>Order</strong>
-					<v-radio-group v-model="sortingOptions.sortOrder" class="ms-n3">
-						<v-radio label="Ascending" value="asc" />
-						<v-radio label="Descending" value="desc" />
-					</v-radio-group>
-				</div>
-				<div class="me-2">
-					<strong>Type</strong>
-					<div class="mx-n3">
-						<!-- Only show type filters when it's not a book -->
-						<div v-if="mediaType !== EMediaType.BOOK">
-							<v-checkbox
-								v-for="(type, index) in mediaTypeValues"
-								:key="type"
-								v-model="mediaTypeFilter"
-								@input="handleFilterTypeClick"
-								:class="{ 'mt-n2': index === 0, 'mt-n9': index !== 0 }"
-								:label="type"
-								:value="type"
+					<div>
+						<strong> Sort by </strong>
+						<v-radio-group v-model="sortingOptions.sortField" class="ms-n3">
+							<div v-for="field in sortFields" :key="field.value">
+								<v-radio :label="field.label" :value="field.value" />
+							</div>
+							<v-radio label="Created At" value="createdAt" />
+							<v-radio label="Updated At" value="updatedAt" />
+						</v-radio-group>
+					</div>
+					<div>
+						<strong>Order</strong>
+						<v-radio-group v-model="sortingOptions.sortOrder" class="ms-n3">
+							<v-radio label="Ascending" value="asc" />
+							<v-radio label="Descending" value="desc" />
+						</v-radio-group>
+					</div>
+					<div class="me-2">
+						<strong>Type</strong>
+						<div class="mx-n3">
+							<!-- Only show type filters when it's not a book -->
+							<div v-if="mediaType !== EMediaType.BOOK">
+								<v-checkbox
+									v-for="(type, index) in mediaTypeValues"
+									:key="type"
+									v-model="mediaTypeFilter"
+									@input="handleFilterTypeClick"
+									:class="{ 'mt-n2': index === 0, 'mt-n9': index !== 0 }"
+									:label="type"
+									:value="type"
+								/>
+							</div>
+
+							<!-- Always show the Favourites Filter for all media types, including books -->
+							<v-select
+								v-model="favouritesFilter"
+								@update:modelValue="handleFavouriteFilter"
+								:class="{
+									'mt-n7 ml-2': mediaType !== EMediaType.BOOK,
+									'mt-2 ml-2': mediaType === EMediaType.BOOK,
+								}"
+								density="compact"
+								label="Favourites Filter"
+								:items="[
+									{ title: 'All', value: 'all' },
+									{ title: 'Favourites', value: 'favourites' },
+									{ title: 'Non-Favourites', value: 'non-favourites' },
+								]"
+								item-title="title"
+								item-value="value"
+								style="min-width: 150px"
 							/>
 						</div>
-
-						<!-- Always show the Favourites Filter for all media types, including books -->
-						<v-select
-							v-model="favouritesFilter"
-							@update:modelValue="handleFavouriteFilter"
-							:class="{
-								'mt-n7 ml-2': mediaType !== EMediaType.BOOK,
-								'mt-2 ml-2': mediaType === EMediaType.BOOK,
-							}"
-							density="compact"
-							label="Favourites Filter"
-							:items="[
-								{ title: 'All', value: 'all' },
-								{ title: 'Favourites', value: 'favourites' },
-								{ title: 'Non-Favourites', value: 'non-favourites' },
-							]"
-							item-title="title"
-							item-value="value"
-							style="min-width: 150px"
-						/>
 					</div>
-				</div>
-				<div class="me-2 my-n4" style="min-width: 240px">
-					<strong>Select Date Range</strong>
-					<v-row class="mt-1 ms-n2" dense>
-						<v-col cols="12" sm="6">
-							<v-menu
-								v-model="startMenu"
-								:close-on-content-click="false"
-								transition="scale-transition"
-								offset-y
-								max-width="320"
-								min-width="240"
-							>
-								<template #activator="{ props }">
-									<v-text-field
-										v-bind="props"
-										v-model="startInput"
-										hide-details="auto"
-										label="From"
-										variant="outlined"
-										density="compact"
-										clearable
-										style="min-width: 180px; max-width: 210px"
-										@update:model-value="handleStartInput"
-										@click:clear="handleStartInput('')"
+					<div class="me-2 my-n4" style="min-width: 240px">
+						<strong>Select Date Range</strong>
+						<v-row class="mt-1 ms-n2" dense>
+							<v-col cols="12" sm="6">
+								<v-menu
+									v-model="startMenu"
+									:close-on-content-click="false"
+									transition="scale-transition"
+									offset-y
+									max-width="320"
+									min-width="240"
+								>
+									<template #activator="{ props }">
+										<v-text-field
+											v-bind="props"
+											v-model="startInput"
+											hide-details="auto"
+											label="From"
+											variant="outlined"
+											density="compact"
+											clearable
+											style="min-width: 180px; max-width: 210px"
+											@update:model-value="handleStartInput"
+											@click:clear="handleStartInput('')"
+										/>
+									</template>
+									<v-date-picker
+										first-day-of-week="1"
+										hide-header
+										v-model="updatedAtRange.start"
+										color="primary"
+										@update:model-value="handleStartPickerMenu"
 									/>
-								</template>
-								<v-date-picker
-									first-day-of-week="1"
-									hide-header
-									v-model="updatedAtRange.start"
-									color="primary"
-									@update:model-value="handleStartPickerMenu"
-								/>
-							</v-menu>
-						</v-col>
-						<v-col cols="12" sm="6">
-							<v-menu
-								v-model="endMenu"
-								:close-on-content-click="false"
-								transition="scale-transition"
-								offset-y
-								max-width="320"
-								min-width="240"
-							>
-								<template #activator="{ props }">
-									<v-text-field
-										v-bind="props"
-										v-model="endInput"
-										hide-details="auto"
-										label="To"
-										variant="outlined"
-										density="compact"
-										clearable
-										style="min-width: 180px; max-width: 210px"
-										@update:model-value="handleEndInput"
-										@click:clear="handleEndInput('')"
+								</v-menu>
+							</v-col>
+							<v-col cols="12" sm="6">
+								<v-menu
+									v-model="endMenu"
+									:close-on-content-click="false"
+									transition="scale-transition"
+									offset-y
+									max-width="320"
+									min-width="240"
+								>
+									<template #activator="{ props }">
+										<v-text-field
+											v-bind="props"
+											v-model="endInput"
+											hide-details="auto"
+											label="To"
+											variant="outlined"
+											density="compact"
+											clearable
+											style="min-width: 180px; max-width: 210px"
+											@update:model-value="handleEndInput"
+											@click:clear="handleEndInput('')"
+										/>
+									</template>
+									<v-date-picker
+										first-day-of-week="1"
+										hide-header
+										v-model="updatedAtRange.end"
+										color="primary"
+										@update:model-value="handleEndPickerMenu"
 									/>
-								</template>
-								<v-date-picker
-									first-day-of-week="1"
-									hide-header
-									v-model="updatedAtRange.end"
-									color="primary"
-									@update:model-value="handleEndPickerMenu"
-								/>
-							</v-menu>
-						</v-col>
-					</v-row>
-				</div>
+								</v-menu>
+							</v-col>
+						</v-row>
+					</div>
 				</div>
 			</v-card-text>
 			<v-card-actions class="mx-2 mb-2 mt-0 justify-space-between">
@@ -271,17 +271,17 @@ const filtersStore = useMediaFiltersStore();
 const searchLabel = computed(() => {
 	switch (props.mediaType) {
 		case EMediaType.ANIME:
-			return `Search for an ${props.mediaType} (t: title, s: series)`;
+			return `Search for an ${props.mediaType} (t: title, s: series, y: year)`;
 		case EMediaType.BOOK:
-			return `Search for a ${props.mediaType} (t: title, a: author)`;
+			return `Search for a ${props.mediaType} (t: title, a: author, y: year)`;
 		case EMediaType.CHARACTER:
-			return `Search for a ${props.mediaType} (n: name, s: series)`;
+			return `Search for a ${props.mediaType} (n: name, s: series, y: year)`;
 		case EMediaType.GAME:
-			return `Search for a ${props.mediaType} (t: title, d: developer, s: series)`;
+			return `Search for a ${props.mediaType} (t: title, d: developer, s: series, y: year)`;
 		case EMediaType.MANGA:
-			return `Search for a ${props.mediaType} (t: title, a: author)`;
+			return `Search for a ${props.mediaType} (t: title, a: author, y: year)`;
 		case EMediaType.MOVIE:
-			return `Search for a ${props.mediaType} (t: title)`;
+			return `Search for a ${props.mediaType} (t: title, y: year)`;
 		default:
 			return `Search for a ${props.mediaType}`;
 	}
@@ -303,12 +303,14 @@ const allMediaLabel = computed(() => {
 const mediaSearch = ref<string>(props.searchTerm ?? '');
 const settingsModal = ref<boolean>(false);
 const sortingOptions = ref<TSortingOptions>(
-	props.sortingOptions ?? getDefaultSortingOptions()
+	props.sortingOptions ?? getDefaultSortingOptions(),
 );
 const mediaTypeValues = [
 	...(props.filterTypeOptions ?? props.filterType ?? []),
 ];
-const mediaTypeFilter = ref<string[]>([...(props.filterType ?? mediaTypeValues)]);
+const mediaTypeFilter = ref<string[]>([
+	...(props.filterType ?? mediaTypeValues),
+]);
 const selectedStatuses = ref<TMediaStatus[]>(props.selectedStatuses || []);
 const updatedAtRange = ref<TDateRange>({
 	start: props.updatedAtRange?.start ?? '',
@@ -318,14 +320,15 @@ const startMenu = ref<boolean>(false);
 const endMenu = ref<boolean>(false);
 
 const favouritesFilter = ref<TFavouritesFilter>(
-	props.favouritesFilter ?? 'all'
+	props.favouritesFilter ?? 'all',
 );
 
 function getDefaultSortingOptions(): TSortingOptions {
 	const sortField =
 		props.mediaType === EMediaType.CHARACTER
 			? 'name'
-			: props.mediaType === EMediaType.GAME || props.mediaType === EMediaType.ANIME
+			: props.mediaType === EMediaType.GAME ||
+				props.mediaType === EMediaType.ANIME
 				? 'series'
 				: 'title';
 
@@ -343,9 +346,11 @@ function getResetDefaults() {
 }
 
 // Format date from YYYY-MM-DD to DD/MM/YYYY for display
-const formatDateDisplay = (dateValue: string | Date | undefined | null): string => {
+const formatDateDisplay = (
+	dateValue: string | Date | undefined | null,
+): string => {
 	if (!dateValue) return '';
-	
+
 	// Convert to string if it's a Date object
 	let dateString: string;
 	if (dateValue instanceof Date) {
@@ -358,7 +363,7 @@ const formatDateDisplay = (dateValue: string | Date | undefined | null): string 
 	} else {
 		return '';
 	}
-	
+
 	// Parse YYYY-MM-DD format directly to avoid timezone issues
 	const parts = dateString.split('-');
 	if (parts.length !== 3) return dateString;
@@ -539,7 +544,7 @@ const handleStatusClick = (status: TMediaStatus) => {
 			} else {
 				// Status is currently not selected - select it by removing from exclusion list
 				selectedStatuses.value = selectedStatuses.value.filter(
-					s => s !== status
+					s => s !== status,
 				);
 			}
 		}
@@ -548,7 +553,7 @@ const handleStatusClick = (status: TMediaStatus) => {
 			if (selectedStatuses.value.includes(status)) {
 				// Status is currently selected - deselect it by removing from selection list
 				selectedStatuses.value = selectedStatuses.value.filter(
-					s => s !== status
+					s => s !== status,
 				);
 			} else {
 				// Status is currently not selected - select it by adding to selection list
@@ -572,7 +577,7 @@ watch(
 	() => props.searchTerm,
 	newSearchTerm => {
 		mediaSearch.value = newSearchTerm ?? '';
-	}
+	},
 );
 
 watch(
@@ -580,7 +585,7 @@ watch(
 	newStatuses => {
 		selectedStatuses.value = newStatuses ? [...newStatuses] : [];
 	},
-	{ deep: true }
+	{ deep: true },
 );
 
 watch(
@@ -589,7 +594,7 @@ watch(
 		if (newFavouritesFilter) {
 			favouritesFilter.value = newFavouritesFilter;
 		}
-	}
+	},
 );
 
 watch(
@@ -599,7 +604,7 @@ watch(
 			sortingOptions.value = { ...newSortingOptions };
 		}
 	},
-	{ deep: true }
+	{ deep: true },
 );
 
 watch(
@@ -609,7 +614,7 @@ watch(
 			mediaTypeFilter.value = [...newFilterType];
 		}
 	},
-	{ deep: true }
+	{ deep: true },
 );
 
 watch(
@@ -622,7 +627,7 @@ watch(
 		startInput.value = formatDateDisplay(updatedAtRange.value.start);
 		endInput.value = formatDateDisplay(updatedAtRange.value.end);
 	},
-	{ deep: true }
+	{ deep: true },
 );
 </script>
 

@@ -165,6 +165,7 @@ const filteredManga = computed(() => {
 	const flagConfigs: Array<{ field: keyof TManga; flag: string }> = [
 		{ field: 'title', flag: 't:' },
 		{ field: 'author', flag: 'a:' },
+		{ field: 'updatedAt', flag: 'y:' },
 	];
 
 	const additionalFilters = (el: TManga) => {

@@ -425,6 +425,7 @@ const filteredGames = computed(() => {
 		{ field: 'title', flag: 't:' },
 		{ field: 'developer', flag: 'd:' },
 		{ field: 'series', flag: 's:' },
+		{ field: 'updatedAt', flag: 'y:' },
 	];
 
 	const additionalFilters = (el: TGame) => {

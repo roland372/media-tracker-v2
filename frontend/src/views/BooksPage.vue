@@ -151,6 +151,7 @@ const filteredBooks = computed(() => {
 	const flagConfigs: Array<{ field: keyof TBook; flag: string }> = [
 		{ field: 'title', flag: 't:' },
 		{ field: 'author', flag: 'a:' },
+		{ field: 'updatedAt', flag: 'y:' },
 	];
 
 	const additionalFilters = (el: TBook) => {

@@ -166,6 +166,7 @@ const filteredAnime = computed(() => {
 	const flagConfigs: Array<{ field: keyof TAnime; flag: string }> = [
 		{ field: 'title', flag: 't:' },
 		{ field: 'series', flag: 's:' },
+		{ field: 'updatedAt', flag: 'y:' },
 	];
 
 	const additionalFilters = (el: TAnime) => {

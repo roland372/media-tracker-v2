@@ -164,6 +164,7 @@ const filteredMovies = computed(() => {
 
 	const flagConfigs: Array<{ field: keyof TMovie; flag: string }> = [
 		{ field: 'title', flag: 't:' },
+		{ field: 'updatedAt', flag: 'y:' },
 	];
 
 	const additionalFilters = (el: TMovie) => {

@@ -164,6 +164,7 @@ const filteredCharacters = computed(() => {
 	const flagConfigs: Array<{ field: keyof TCharacter; flag: string }> = [
 		{ field: 'name', flag: 'n:' },
 		{ field: 'series', flag: 's:' },
+		{ field: 'updatedAt', flag: 'y:' },
 	];
 
 	const additionalFilters = (el: TCharacter) => {
