@@ -249,10 +249,19 @@ export function getProgressItems(
 }
 
 /**
- * Finds the index of a search flag in a query, case-insensitively.
+ * Finds a search flag when it appears as a standalone query token.
  */
-function findFlagIndex(searchTerm: string, flag: string): number {
-  return searchTerm.toLowerCase().indexOf(flag.toLowerCase());
+function findFlagIndex(
+  searchTerm: string,
+  flag: string,
+  fromIndex = 0
+): number {
+  const escapedFlag = flag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const flagPattern = new RegExp(`(^|\\s)${escapedFlag}`, "ig");
+  flagPattern.lastIndex = fromIndex;
+
+  const match = flagPattern.exec(searchTerm);
+  return match ? match.index + match[1].length : -1;
 }
 
 /**
@@ -261,21 +270,21 @@ function findFlagIndex(searchTerm: string, flag: string): number {
  * @param flag The flag to extract (e.g., 't:', 's:', 'a:', etc.)
  * @returns The extracted search term for the specific flag
  */
-export function extractFlagSearchTerm(searchTerm: string, flag: string): string {
+export function extractFlagSearchTerm(
+  searchTerm: string,
+  flag: string,
+  flags: string[] = [flag]
+): string {
   const flagIndex = findFlagIndex(searchTerm, flag);
   if (flagIndex === -1) return '';
 
-  // Extract the search term
-  let extractedTerm = '';
-  // Get text after flag (e.g., 't:') until next flag or end of string
-  const nextFlagIndex = searchTerm.indexOf(':', flagIndex + 2);
-  if (nextFlagIndex !== -1) {
-    extractedTerm = searchTerm.substring(flagIndex + 2, nextFlagIndex - 1).trim();
-  } else {
-    extractedTerm = searchTerm.substring(flagIndex + 2).trim();
-  }
+  const valueStart = flagIndex + flag.length;
+  const nextFlagIndex = flags
+    .map(nextFlag => findFlagIndex(searchTerm, nextFlag, valueStart))
+    .filter(index => index !== -1)
+    .reduce((earliest, index) => Math.min(earliest, index), searchTerm.length);
 
-  return extractedTerm;
+  return searchTerm.substring(valueStart, nextFlagIndex).trim();
 }
 
 /**
@@ -286,12 +295,18 @@ export function extractFlagSearchTerm(searchTerm: string, flag: string): string 
  * @param flag The flag to look for (e.g., 't:', 's:', 'a:', etc.)
  * @returns True if the field matches the search term, or if the flag is not present
  */
-export function fieldFlagMatch<T>(item: T, field: keyof T, searchTerm: string, flag: string): boolean {
+export function fieldFlagMatch<T>(
+  item: T,
+  field: keyof T,
+  searchTerm: string,
+  flag: string,
+  flags: string[] = [flag]
+): boolean {
   // If flag is not in the search term, return true (no constraint)
   if (findFlagIndex(searchTerm, flag) === -1) return true;
 
   // Extract the search term for this flag
-  const flagSearchTerm = extractFlagSearchTerm(searchTerm, flag);
+  const flagSearchTerm = extractFlagSearchTerm(searchTerm, flag, flags);
 
   // Get the field value
   const fieldValue = item[field];
@@ -327,13 +342,14 @@ export function advancedSearch<T>(
   const hasFlags = flagConfigs.some(
     config => findFlagIndex(searchTerm, config.flag) !== -1
   );
+  const flags = flagConfigs.map(config => config.flag);
 
   return items.filter(item => {
     // If using advanced search with flags
     if (hasFlags) {
       // Check all configured field flags
       const flagsMatch = flagConfigs.every(config =>
-        fieldFlagMatch(item, config.field, searchTerm, config.flag)
+        fieldFlagMatch(item, config.field, searchTerm, config.flag, flags)
       );
 
       return flagsMatch && additionalFilters(item);
