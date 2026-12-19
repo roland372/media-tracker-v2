@@ -80,6 +80,7 @@
 									v-for="(note, index) in formatNotes((media as TAnime).notes)"
 									:key="index"
 									class="pl-3 note-text"
+									:class="{ 'note-spacer': note === '' }"
 									v-html="linkifyNotes(note)"
 								></div>
 							</div>
@@ -101,6 +102,7 @@
 									v-for="(note, index) in formatNotes((media as TBook).notes)"
 									:key="index"
 									class="pl-3 note-text"
+									:class="{ 'note-spacer': note === '' }"
 									v-html="linkifyNotes(note)"
 								></div>
 							</div>
@@ -126,6 +128,7 @@
 									)"
 									:key="index"
 									class="pl-3 note-text"
+									:class="{ 'note-spacer': note === '' }"
 									v-html="linkifyNotes(note)"
 								></div>
 							</div>
@@ -204,6 +207,7 @@
 									v-for="(note, index) in formatNotes((media as TGame).notes)"
 									:key="index"
 									class="pl-3 note-text"
+									:class="{ 'note-spacer': note === '' }"
 									v-html="linkifyNotes(note)"
 								></div>
 							</div>
@@ -248,6 +252,7 @@
 									v-for="(note, index) in formatNotes((media as TManga).notes)"
 									:key="index"
 									class="pl-3 note-text"
+									:class="{ 'note-spacer': note === '' }"
 									v-html="linkifyNotes(note)"
 								></div>
 							</div>
@@ -277,6 +282,7 @@
 									v-for="(note, index) in formatNotes((media as TMovie).notes)"
 									:key="index"
 									class="pl-3 note-text"
+									:class="{ 'note-spacer': note === '' }"
 									v-html="linkifyNotes(note)"
 								></div>
 							</div>
@@ -434,10 +440,18 @@ const formatTypes = (types?: string) => {
 	return types;
 };
 
-// Function to format notes with semicolons as separate lines
+// Single semicolons separate lines; double semicolons add a blank line.
 const formatNotes = (notes?: string) => {
 	if (!notes) return [];
-	return notes.split(';').map(note => note.trim());
+	const sections = notes.split(';;');
+	return sections.flatMap((section, index) => {
+		const lines = section
+			.split(';')
+			.map(note => note.trim())
+			.filter(Boolean);
+		if (index < sections.length - 1) lines.push('');
+		return lines;
+	});
 };
 
 // Function to escape HTML characters
@@ -552,6 +566,10 @@ const linkifyNotes = (text: string): string => {
 	word-break: break-word;
 	overflow-wrap: break-word;
 	white-space: normal;
+}
+
+.note-text.note-spacer {
+	min-height: 1em;
 }
 
 .note-link {
